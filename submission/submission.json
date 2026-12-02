@@ -3,7 +3,7 @@
   "title": "Exhaustive-search baseline for 7-round AES-128 key recovery",
   "claims": [
     {
-      "statement": "The 128-bit key 5754ba2b26a2edf86492bb50fd0421cb recovers the protected 7-round AES-128 target: it maps every public plaintext to its public ciphertext. Recovered by exhaustive search over the 2^128 key space, whose expected total work is 2^128 reduced-round block evaluations, so work_log2 = 128. This is the reference baseline; it claims no improvement over brute force.",
+      "statement": "The 128-bit key 5754ba2b26a2edf86492bb50fd0421cb satisfies E_K(p_i) = c_i for all five public pairs of the protected 7-round AES-128 target. The attack is a deterministic full exhaustive sweep of the 2^128 key space: the first-pair sweep costs exactly 2^128 reduced-round block evaluations, and confirmation adds at most 8 in expectation, so the total work W obeys 2^128 <= W < 2^128 * (1 + 2^-124), hence 128 <= log2(W) < 128 + 2^-123 and work_log2 = 128 at integer precision. This is the exhaustive-search reference; it claims bits_lost = 0 and no improvement over brute force.",
       "score": {
         "numerator": "128",
         "denominator": "1"
