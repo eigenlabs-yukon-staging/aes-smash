@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "id": "aes-smash",
+  "rules_path": "rules.md",
+  "provider": {
+    "model": "gpt-6-astra"
+  },
+  "policies": {
+    "scoring": {},
+    "validity": {}
+  },
+  "supported_policies": {
+    "scoring": [
+      {
+        "selector": {},
+        "instructions": "The numeric score is work_log2 from a passing keyrec result: the base-2 logarithm of the attack's expected total work, counted in reduced-round AES-128 block evaluations, for the protected target. Accept the declared work_log2 only when the submitted key passes keyrec AND the written ledger in proof.md substantiates that figure as an honest expected-work count (every enumerated quantity named, no rounded equalities, no unbounded or never-terminating procedure, no work left uncounted). The exhaustive-search reference is 128; a submission that does not beat 128 is valid but records no improvement. Never credit a lower figure than the ledger proves, never infer work from wall-clock time or model confidence."
+      }
+    ],
+    "validity": [
+      {
+        "selector": {},
+        "instructions": "A submission is valid when its declared key recovers the protected target (keyrec passed: true, matching every public plaintext/ciphertext pair) and its claim statement matches that key and the declared work_log2. Apply rules.md to the complete claim and ledger. A correct key with an unjustified work claim is an invalid score, not a lower-scored one."
+      }
+    ]
+  },
+  "review_standard": "aes-smash-keyrec-review-v1",
+  "objectives": [
+    {
+      "name": "work_log2",
+      "direction": "-",
+      "unit": "log2 reduced-round AES-128 block evaluations",
+      "semantics": "Base-2 logarithm of the expected total work of the submitted key-recovery attack against the protected reduced-round AES-128 target, in units of one reduced-round block evaluation. Exactly the work_log2 from a passing keyrec result for the submission-declared key. Smaller is a bigger smash; 128 is exhaustive key search. Never score a different key, claim an attack applies to more rounds than the target, or substitute data or memory complexity for the time count.",
+      "score_source": {
+        "check": "keyrec",
+        "field": "work_log2"
+      },
+      "score_minimum": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "score_maximum": {
+        "numerator": "128",
+        "denominator": "1"
+      }
+    }
+  ],
+  "allow_unscored": true,
+  "limits": {
+    "max_followups": 0
+  },
+  "checkers": [
+    {
+      "id": "keyrec",
+      "description": "Verifies the declared 128-bit key reproduces every protected public (plaintext, ciphertext) pair under reduced-round AES-128, and carries the declared integer work_log2 in [0, 128]. Does not search for the key; it only confirms the submitted one and range-checks the declared work.",
+      "source": "checkers/keyrec.py",
+      "files": [
+        "checkers/keyrec.py",
+        "checkers/target.json"
+      ],
+      "input_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key_hex",
+          "work_log2"
+        ],
+        "properties": {
+          "key_hex": {
+            "type": "string",
+            "minLength": 32,
+            "maxLength": 32
+          },
+          "work_log2": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 128
+          }
+        }
+      },
+      "output_schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "passed",
+          "work_log2",
+          "bits_lost",
+          "matched_pairs",
+          "total_pairs",
+          "rounds"
+        ],
+        "properties": {
+          "passed": {
+            "type": "boolean"
+          },
+          "work_log2": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 128
+          },
+          "bits_lost": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 128
+          },
+          "matched_pairs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "total_pairs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "rounds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 14
+          }
+        }
+      },
+      "required_for_score": true
+    }
+  ]
+}

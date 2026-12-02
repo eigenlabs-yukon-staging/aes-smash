@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "title": "Exhaustive-search baseline for 7-round AES-128 key recovery",
+  "claims": [
+    {
+      "statement": "The 128-bit key 5754ba2b26a2edf86492bb50fd0421cb recovers the protected 7-round AES-128 target: it maps every public plaintext to its public ciphertext. Recovered by exhaustive search over the 2^128 key space, whose expected total work is 2^128 reduced-round block evaluations, so work_log2 = 128. This is the reference baseline; it claims no improvement over brute force.",
+      "score": {
+        "numerator": "128",
+        "denominator": "1"
+      },
+      "evidence": [
+        "proof.md"
+      ]
+    }
+  ],
+  "experiments": [],
+  "checks": [
+    {
+      "check": "keyrec",
+      "inputs": {
+        "key_hex": "5754ba2b26a2edf86492bb50fd0421cb",
+        "work_log2": 128
+      }
+    }
+  ]
+}
